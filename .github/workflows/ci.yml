@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: code-by-alef/inventory-api
+          ref: 1374f6b3230c5ff618b11c7216087300df1cc0a4 # v1.0.0
+          path: inventory-api
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --only-binary=:all: -r inventory-api/requirements.txt
+      - name: Test the panel with the published Inventory API
+        shell: pwsh
+        run: |
+          $env:INVENTORY_PROJECT = (Resolve-Path inventory-api).Path
+          $env:INVENTORY_PYTHON = (Get-Command python).Source
+          node --test tests/panel.test.js
+      - name: Verify the Windows launcher from the extracted ZIP
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'ProductPanel.zip'
+          $directory = Join-Path $env:RUNNER_TEMP 'Product Panel'
+          git archive --format=zip --output="$zip" HEAD
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Expand-Archive -LiteralPath $zip -DestinationPath $directory -ErrorAction Stop
+          Push-Location $directory
+          try {
+            cmd.exe /d /c 'call ProductPanel.bat --check'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            Pop-Location
+          }
