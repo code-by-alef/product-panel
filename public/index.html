@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel de Produtos</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap nav">
+    <a href="/" class="brand"><span class="mark" aria-hidden="true">▤</span>Painel de Produtos</a>
+    <span id="mode" class="mode">Modo demonstração</span>
+  </div></header>
+  <main class="wrap">
+    <div class="heading">
+      <div><h1>Estoque de produtos</h1><p id="source">Dados fictícios da papelaria</p></div>
+      <button id="settings" type="button" class="button light" aria-expanded="false" aria-controls="connection">Fonte dos dados</button>
+    </div>
+    <section id="connection" class="connection" hidden aria-label="Fonte dos dados">
+      <form id="connect">
+        <label for="origin">Endereço da API de Estoque</label>
+        <div class="form-row"><input id="origin" name="origin" type="url" placeholder="http://127.0.0.1:8000" required><button class="button primary">Conectar</button></div>
+        <p>Use o endereço mostrado pelo <code>InventoryAPI.bat</code> do Projeto 05.</p>
+      </form>
+      <button id="demo" type="button" class="button light">Usar demonstração</button>
+    </section>
+    <section class="stats" aria-label="Resumo do estoque">
+      <div><span>Produtos cadastrados</span><strong id="product-count">—</strong></div>
+      <div><span>Unidades em estoque</span><strong id="stock-total">—</strong></div>
+      <div class="attention"><span>Abaixo do mínimo</span><strong id="low-count">—</strong></div>
+    </section>
+    <section class="panel" aria-labelledby="products-heading">
+      <div class="panel-heading"><h2 id="products-heading">Produtos</h2><button id="refresh" type="button" class="button light">Atualizar</button></div>
+      <div class="filters">
+        <div class="search"><label for="search">Buscar produto</label><input id="search" type="search" placeholder="Nome ou SKU"></div>
+        <label class="filter"><input id="low-only" type="checkbox"> Abaixo do mínimo</label>
+      </div>
+      <p id="notice" class="notice" role="status" hidden></p>
+      <div class="table-scroll">
+        <table><thead><tr><th scope="col">Produto</th><th scope="col">Estoque</th><th scope="col">Mínimo</th><th scope="col">Situação</th><th scope="col">Ação</th></tr></thead><tbody id="rows"></tbody></table>
+      </div>
+      <p id="results" class="results" aria-live="polite"></p>
+    </section>
+  </main>
+  <dialog id="movement" aria-labelledby="move-heading">
+    <form id="record">
+      <h2 id="move-heading">Registrar movimentação</h2><p id="selected-product"></p>
+      <label for="type">Operação</label>
+      <select id="type"><option value="entry">Entrada</option><option value="exit">Saída</option><option value="adjustment">Ajuste por contagem física</option></select>
+      <label id="amount-label" for="amount">Quantidade</label>
+      <input id="amount" type="number" min="1" max="2147483647" step="1" required>
+      <label for="reason">Motivo</label><textarea id="reason" rows="2" maxlength="300" required></textarea>
+      <p id="move-error" class="notice error" role="alert" hidden></p>
+      <div class="dialog-actions"><button id="cancel" type="button" class="button light">Cancelar</button><button id="save" class="button primary">Confirmar movimentação</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
