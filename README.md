@@ -49,3 +49,7 @@ node server.js --check
 ```
 
 To run the integration test, set `INVENTORY_PROJECT` to the Project 05 folder and `INVENTORY_PYTHON` to the Python executable with the API dependencies installed. The test starts the API in demo mode with a temporary database. The Node.js server forwards only product queries and movement records to the local API.
+
+## Licença / License
+
+[MIT](LICENSE)
